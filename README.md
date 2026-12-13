@@ -1,41 +1,35 @@
-# Automated Tournament Management System
+# AII102 Tournament Management System
 
-Initial foundation for the AII102 – Programming and Problem Solving Project 03
-at Near East University.
+Python 3 foundation for the AII102 Project 3 team project at Near East
+University. The approved contracts and assignment context are documented in
+`docs/` and `PROJECT_CONTEXT.md`.
 
-The assignment calls for a Python 3 system to manage tournament participants,
-groups, fixtures, schedules, results, rankings, exports, and experiments across
-league, knockout, and group-to-knockout formats.
+## Setup and run
 
-## Current setup status
+Install Python 3; no third-party packages are required. From the repository
+root, run:
 
-This repository currently contains the agreed project scaffold and verified
-project documentation. It does **not** yet contain tournament functionality,
-an interactive terminal application, GUI, or implemented tests. Do not treat
-the placeholders as a runnable tournament system. Implementation begins only
-after Abraham reviews and approves this foundation.
+```text
+python3 main.py
+```
 
-## Project layout
+The entry point prints a setup-status message. Tournament behavior is not
+implemented yet; module functions are placeholders and raise
+`NotImplementedError`.
 
-The root Python modules separate application coordination, input/presentation,
-tournament logic, scheduling, results/rankings, file handling, metrics, and
-experiments. `data/`, `outputs/`, and `tests/` are reserved for later project
-work. The supplied lecturer documents are in `docs/`.
+## Project structure
 
-See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for verified requirements, team
-ownership, module boundaries, open decisions, and the Git workflow.
+The root Python modules separate input, participant and group handling,
+fixtures, tournament formats, scheduling, knockout progression, results,
+rankings, display, file operations, metrics, and experiments. `data/`,
+`outputs/`, and `tests/` are reserved for project data, generated files, and
+tests.
 
-## Development constraints
+## Constraints
 
-- Python 3; no object-oriented programming.
-- Use functions and fundamental data structures; use the standard library.
-- Do not use external tournament, scheduling, bracket-generation, or
-  optimization libraries.
-- Keep tournament business logic out of terminal/GUI presentation code.
-- All team members must understand their contributions. Disclose AI assistance
-  in the final report.
-
-## Running
-
-There is no application to run yet. Exact execution instructions will be added
-when the approved implementation is available.
+- Use beginner-friendly Python functions and built-in data structures.
+- Use the Python standard library only; do not use classes or tournament
+  libraries.
+- Keep presentation, file handling, and tournament responsibilities separate.
+- Review `AGENTS.md`, `PROJECT_CONTEXT.md`, and
+  `docs/MODULE_CONTRACTS.md` before contributing.
