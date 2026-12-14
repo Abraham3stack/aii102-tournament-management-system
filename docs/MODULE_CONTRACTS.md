@@ -433,8 +433,14 @@ returns no value.
   horizon. Return the accumulated schedule with assignments,
   `unscheduled_match_ids`, and `deferred_match_ids`; if no valid combination
   exists under this order, mark that match unscheduled and continue.
-- Call again when knockout results make later matches ready; pass the existing
-  schedule so earlier assignments and conflicts remain accounted for.
+- Call again when knockout results make later matches ready. Pass earlier match
+  records, including every match with an existing assignment, together with
+  newly ready matches, and pass the existing schedule. Already assigned
+  matches are not scheduled again; their records are used to check participant
+  conflicts and rest across rounds. Supplied unscheduled or deferred matches
+  are reconsidered. Supply all completed match IDs, including prerequisites of
+  existing assignments. Reject an existing assignment with unresolved
+  participants or incomplete prerequisites with `ValueError`.
 - A partial schedule always includes every candidate in either assignments,
   `unscheduled_match_ids`, or `deferred_match_ids`. Reject malformed
   match/venue/configuration data with `ValueError`; never silently drop a
@@ -715,9 +721,10 @@ performs the scheduled-match check before calling it. `display.py` and
    matches and any bracket state.
 4. `scheduling.py` assigns candidate matches, returning an accumulated
    schedule plus unscheduled and dependency-deferred IDs. On later knockout
-   rounds, `main.py` passes newly ready matches, completed match IDs, and the
-   accumulated schedule. It displays and exports a partial schedule when
-   matches cannot be placed.
+   rounds, `main.py` passes earlier match records alongside newly ready matches,
+   all completed match IDs, and the accumulated schedule. Earlier assignments
+   are retained without scheduling them again. It displays and exports a
+   partial schedule when matches cannot be placed.
 5. Before requesting scores, `main.py` filters current-stage matches to IDs
    in schedule assignments that do not already have results. Manual scores
    come from `input_handler.py` and are validated
