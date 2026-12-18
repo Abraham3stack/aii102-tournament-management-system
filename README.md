@@ -13,9 +13,15 @@ root, run:
 python3 main.py
 ```
 
-The entry point prints a setup-status message. Tournament behavior is not
-implemented yet; module functions are placeholders and raise
-`NotImplementedError`.
+The application coordinator, scheduling, knockout progression, tournament
+formats, and metrics are implemented. Input, participants, groups, fixtures,
+results, rankings, display, and file operations are still placeholders, so
+running the application currently raises `NotImplementedError` during input.
+
+The approved display interface does not provide a way to show individual
+match scores. The coordinator passes results to the match-results exporter,
+but actual export depends on the unfinished file handler. A score-display
+interface needs team review and approval before it can be added.
 
 ## Project structure
 
