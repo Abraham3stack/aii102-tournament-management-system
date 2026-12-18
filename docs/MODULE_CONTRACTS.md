@@ -656,14 +656,18 @@ returns no value.
   seeded RNGs for group allocation and score generation; reinitialize both
   from the same seed for each format. Pure-knockout seeding also starts from
   the configured seed. Return one record per count/format with inputs and
-  metrics needed to reproduce it.
+  metrics needed to reproduce it. Each record contains `participant_count`,
+  `format`, `participants`, `venues`, `config`, `schedule`, `metrics`, and
+  `status` (`"complete"` or `"partial"`). A partial record reports the
+  accumulated schedule and metrics for matches generated so far when first-fit
+  scheduling leaves a match unplaced; it does not claim global infeasibility.
 - Reject missing required participant counts or invalid shared inputs with
   `ValueError`; do not compare mismatched conditions. Do not define a runtime
   pass/fail threshold. A seeded generator is supplied to `results.py`; group
   allocation uses its own `random.Random(seed)` so allocation does not shift
   the score sequence.
-- Depends on `groups.py`, `tournament_formats.py`, `scheduling.py`,
-  `results.py`, `rankings.py`, `knockout.py`, and `metrics.py`.
+- Depends on `participants.py`, `groups.py`, `tournament_formats.py`,
+  `scheduling.py`, `results.py`, `rankings.py`, `knockout.py`, and `metrics.py`.
 
 ## 4. Validation and error conventions
 
@@ -695,8 +699,8 @@ main -> input_handler, participants, groups (group-to-knockout only),
        tournament_formats, scheduling, results, rankings, knockout, display,
        file_handler, metrics, experiments
 tournament_formats -> groups, fixtures, rankings, knockout
-experiments -> groups, tournament_formats, scheduling, results, rankings,
-               knockout, metrics
+experiments -> participants, groups, tournament_formats, scheduling, results,
+               rankings, knockout, metrics
 ```
 
 Other core modules use the shared data structures without importing interface

@@ -145,6 +145,14 @@ interfaces before integrating dependent modules.
 - Pull requests target `develop`; Abraham reviews and approves integration.
 - Never merge `develop` into `main` without Abraham's explicit approval.
 
+## Experiment integration decisions
+
+- Each comparison record contains `participant_count`, `format`, `participants`,
+  `venues`, `config`, `schedule`, `metrics`, and `status` (`complete` or
+  `partial`).
+- If first-fit scheduling leaves matches unplaced, return a partial record with
+  the scheduling outcomes and metrics for matches generated so far.
+
 ## Open decisions (not specified precisely by the documents)
 
 Confirm these with Abraham/lecturer before implementing affected behavior:
@@ -169,7 +177,12 @@ Confirm these with Abraham/lecturer before implementing affected behavior:
 
 ## Current status
 
-This is the initial documentation and directory scaffold only. No tournament
-algorithms, scheduling logic, result calculations, GUI, or test behavior has
-been implemented. Abraham must review and approve this foundation before
-implementation begins.
+The application coordinator, scheduling, knockout progression, tournament
+formats, metrics, and experiment comparison workflow are implemented with
+focused tests. Input, participants, groups, fixtures, results, rankings,
+display, and file operations are still placeholders. The coordinator and
+experiments therefore cannot run end to end; their tests mock those unfinished
+dependencies. No GUI is implemented.
+
+The approved display interface does not yet support individual match-score
+display. Adding that capability requires team review and approval.
