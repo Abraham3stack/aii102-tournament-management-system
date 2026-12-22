@@ -15,9 +15,9 @@ python3 main.py
 
 The application coordinator, participant registration, terminal input, group
 allocation, fixture generation, scheduling, knockout progression, tournament
-formats, metrics, and experiment comparisons are implemented. Results, rankings,
-display, and file operations are still placeholders, so a complete tournament
-cannot yet run.
+formats, results, rankings, metrics, and experiment comparisons are implemented.
+Display and file operations are still placeholders, so a complete interactive
+tournament cannot yet run.
 Terminal setup prompts for participant records, configuration, and venues.
 Enter venue availability as comma-separated zero-based slots, or leave it
 blank when a venue has no available slots.

@@ -6,6 +6,7 @@ from copy import deepcopy
 from unittest.mock import patch
 
 import experiments
+import tournament_formats
 
 
 def participant_sets():
@@ -251,7 +252,7 @@ def test_knockout_stops_when_a_later_round_cannot_be_scheduled():
     assert record["schedule"]["unscheduled_match_ids"] == ["M006"]
 
 
-def test_invalid_inputs_and_missing_dependencies():
+def test_invalid_inputs_and_real_dependencies():
     sets = participant_sets()
     venue_records = venues(3)
     settings = config(3)
@@ -270,12 +271,26 @@ def test_invalid_inputs_and_missing_dependencies():
         duplicate[16][1]["participant_id"] = duplicate[16][0]["participant_id"]
         expect_value_error(duplicate, venue_records, settings)
         expect_value_error(sets, venue_records, dict(settings, minimum_rest_minutes=-1))
-    try:
-        experiments.compare_formats(sets, venue_records, settings)
-    except NotImplementedError as error:
-        assert "Random result generation" in str(error)
-    else:
-        raise AssertionError("An unimplemented dependency was hidden.")
+    comparisons = experiments.compare_formats(sets, venue_records, settings)
+    assert len(comparisons) == 9
+    assert all(record["status"] == "partial" for record in comparisons)
+    assert comparisons == experiments.compare_formats(sets, venue_records, settings)
+
+
+def test_real_complete_comparisons_for_eight_participants():
+    entrants = participant_sets()[8]
+    venue_records = venues(100)
+    for format_name, match_count in [
+        ("league", 28), ("knockout", 7), ("group_to_knockout", 15),
+    ]:
+        settings = tournament_formats.validate_tournament_config(
+            dict(config(100), format=format_name, group_count=2),
+            entrants, venue_records,
+        )
+        comparison = experiments._run_format(entrants, venue_records, settings)
+        assert comparison["status"] == "complete"
+        assert comparison["metrics"]["completed_match_count"] == match_count
+        assert comparison == experiments._run_format(entrants, venue_records, settings)
 
 
 if __name__ == "__main__":
@@ -284,7 +299,8 @@ if __name__ == "__main__":
         test_partial_schedules_and_reproducibility,
         test_partial_record_retains_deferred_matches,
         test_knockout_stops_when_a_later_round_cannot_be_scheduled,
-        test_invalid_inputs_and_missing_dependencies,
+        test_invalid_inputs_and_real_dependencies,
+        test_real_complete_comparisons_for_eight_participants,
     ]
     for test in tests:
         test()

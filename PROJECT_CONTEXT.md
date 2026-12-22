@@ -179,10 +179,10 @@ Confirm these with Abraham/lecturer before implementing affected behavior:
 
 The application coordinator, participant registration, terminal input, group
 allocation, fixture generation, scheduling, knockout progression, tournament
-formats, metrics, and experiment comparison workflow are implemented with
-focused tests. Results, rankings, display, and file operations are still
-placeholders. The coordinator and experiments therefore cannot run end to end;
-their tests mock those unfinished dependencies. No GUI is implemented.
+formats, results, rankings, metrics, and experiment comparison workflow are
+implemented with focused tests. Display and file operations are still
+placeholders, so the interactive coordinator cannot run end to end. No GUI is
+implemented.
 
 The approved display interface does not yet support individual match-score
 display. Adding that capability requires team review and approval.
