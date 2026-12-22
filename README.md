@@ -13,10 +13,13 @@ root, run:
 python3 main.py
 ```
 
-The application coordinator, scheduling, knockout progression, tournament
-formats, and metrics are implemented. Input, participants, groups, fixtures,
-results, rankings, display, and file operations are still placeholders, so
-running the application currently raises `NotImplementedError` during input.
+The application coordinator, participant registration, terminal input,
+scheduling, knockout progression, tournament formats, metrics, and experiment
+comparisons are implemented. Groups, fixtures, results, rankings, display, and
+file operations are still placeholders, so a complete tournament cannot yet run.
+Terminal setup prompts for participant records, configuration, and venues.
+Enter venue availability as comma-separated zero-based slots, or leave it
+blank when a venue has no available slots.
 
 The approved display interface does not provide a way to show individual
 match scores. The coordinator passes results to the match-results exporter,

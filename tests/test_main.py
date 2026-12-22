@@ -274,12 +274,21 @@ def test_errors_are_reported_and_placeholder_is_not_hidden():
         main.run_application()
         assert mocks["display.show_error"].call_args.args == ("Output exists.",)
         assert not mocks["file_handler.export_schedule_csv"].called
-    try:
-        main.run_application()
-    except NotImplementedError as error:
-        assert "Tournament input" in str(error)
-    else:
-        raise AssertionError("Unimplemented input was hidden.")
+
+
+def test_unfinished_fixture_error_propagates_through_main():
+    answers = [
+        "2", "A", "Alpha", "B", "Beta", "league", "1", "7", "random",
+        "4", "", "", "0", "", "", "0",
+    ]
+    with patch("builtins.input", side_effect=answers), patch("display.show_error") as show_error:
+        try:
+            main.run_application()
+        except NotImplementedError as error:
+            assert str(error) == "Fixture generation is not implemented yet."
+        else:
+            raise AssertionError("The unfinished fixture dependency was hidden.")
+        show_error.assert_not_called()
 
 
 if __name__ == "__main__":
@@ -292,6 +301,7 @@ if __name__ == "__main__":
         test_incomplete_knockout_round_does_not_advance,
         test_seeded_random_results_and_tie_breaks_are_reproducible,
         test_errors_are_reported_and_placeholder_is_not_hidden,
+        test_unfinished_fixture_error_propagates_through_main,
     ]
     for test in tests:
         test()

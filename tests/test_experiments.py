@@ -273,7 +273,7 @@ def test_invalid_inputs_and_missing_dependencies():
     try:
         experiments.compare_formats(sets, venue_records, settings)
     except NotImplementedError as error:
-        assert "Participant validation" in str(error)
+        assert "Fixture generation" in str(error)
     else:
         raise AssertionError("An unimplemented dependency was hidden.")
 
