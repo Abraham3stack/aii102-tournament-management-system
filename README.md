@@ -28,6 +28,12 @@ directory can be passed to `main.run_application`. Abrupt termination or
 rollback failure can leave files behind. Files are visible while being copied;
 rollback checks ownership but cannot eliminate concurrent replacement races.
 
+Run the complete test suite from the repository root with:
+
+```text
+python3 -m unittest discover -v
+```
+
 ## Project structure
 
 The root Python modules separate input, participant and group handling,

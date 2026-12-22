@@ -7,7 +7,10 @@ from unittest.mock import patch
 import input_handler
 import main
 import participants
-import test_main
+if __package__:
+    from . import test_main
+else:
+    import test_main
 import tournament_formats
 
 
