@@ -16,16 +16,17 @@ python3 main.py
 The application coordinator, participant registration, terminal input, group
 allocation, fixture generation, scheduling, knockout progression, tournament
 formats, results, rankings, metrics, and experiment comparisons are implemented.
-Display and file operations are still placeholders, so a complete interactive
-tournament cannot yet run.
+Terminal display and file exports are implemented.
 Terminal setup prompts for participant records, configuration, and venues.
 Enter venue availability as comma-separated zero-based slots, or leave it
 blank when a venue has no available slots.
 
-The approved display interface does not provide a way to show individual
-match scores. The coordinator passes results to the match-results exporter,
-but actual export depends on the unfinished file handler. A score-display
-interface needs team review and approval before it can be added.
+Outputs are written to the existing `outputs/` directory. Existing output files
+are never overwritten; all destinations are checked before staging the batch.
+Move or rename old output files before another run. A custom existing output
+directory can be passed to `main.run_application`. Abrupt termination or
+rollback failure can leave files behind. Files are visible while being copied;
+rollback checks ownership but cannot eliminate concurrent replacement races.
 
 ## Project structure
 

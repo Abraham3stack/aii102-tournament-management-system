@@ -123,10 +123,12 @@ def test_real_input_and_participants_reach_application_exports():
         stack.enter_context(patch("builtins.input", side_effect=valid_inputs()))
         stack.enter_context(patch("builtins.print"))
         main.run_application("test-output")
-        matches, outcomes, directory = mocks["file_handler.export_match_results"].call_args.args
+        export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+        matches, outcomes = export_args[:2]
+        directory = export_args[8]
         assert directory == "test-output"
         assert len(matches) == len(outcomes) == 1
-        assert mocks["file_handler.export_tournament_summary"].call_args.args[0] == "A"
+        assert export_args[6] == "A"
         assert not mocks["display.show_error"].called
 
 

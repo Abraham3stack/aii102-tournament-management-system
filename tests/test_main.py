@@ -97,10 +97,9 @@ def setup_mocks(stack, data, scores=(2, 1)):
         "rankings.determine_champion": {"side_effect": champion},
     }
     for name in (
-        "display.show_groups", "display.show_fixtures", "display.show_standings",
-        "display.show_bracket", "display.show_error", "file_handler.export_match_results",
-        "file_handler.export_standings_csv", "file_handler.export_schedule_csv",
-        "file_handler.export_elimination_stages", "file_handler.export_tournament_summary",
+        "display.show_participants", "display.show_groups", "display.show_fixtures",
+        "display.show_results", "display.show_standings", "display.show_bracket",
+        "display.show_summary", "display.show_error", "file_handler.export_tournament_outputs",
     ):
         patches[name] = {}
     for name, options in patches.items():
@@ -132,16 +131,14 @@ def test_league_and_partial_schedule():
         with ExitStack() as stack:
             mocks = setup_mocks(stack, tournament_input("league", horizon=horizon))
             main.run_application("test-output")
-            match_args = mocks["file_handler.export_match_results"].call_args.args
-            matches, outcomes, directory = match_args
+            export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+            matches, outcomes, schedule, format_name, _, bracket, champion_id, values, directory = export_args
             assert directory == "test-output"
+            assert format_name == "league" and bracket is None
             assert len(matches) == 6 and len(outcomes) == expected_count
             assert mocks["input_handler.collect_manual_scores"].call_count == expected_count
             assert not mocks["groups.allocate_groups"].called
-            assert not mocks["file_handler.export_elimination_stages"].called
-            schedule = mocks["file_handler.export_schedule_csv"].call_args.args[0]
             assert len(schedule["unscheduled_match_ids"]) == 6 - expected_count
-            champion_id, values, _ = mocks["file_handler.export_tournament_summary"].call_args.args
             assert champion_id == ("P1" if horizon == 20 else None)
             assert values["completed_match_count"] == expected_count
             assert mocks["display.show_error"].called == (horizon == 1)
@@ -169,16 +166,16 @@ def test_pure_knockout_byes_manual_draws_and_preserved_schedule():
             previous = schedules[index - 1]["assignments"]
             assert schedule_inputs[index]["assignments"] == previous
             assert schedules[index]["assignments"][:len(previous)] == previous
-        exported_schedule = mocks["file_handler.export_schedule_csv"].call_args.args[0]
+        export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+        matches, outcomes, exported_schedule = export_args[:3]
         assert exported_schedule["assignments"] == schedules[-1]["assignments"]
-        matches, outcomes, _ = mocks["file_handler.export_match_results"].call_args.args
         assert len(matches) == len(outcomes) == 4
         assert [outcomes[item["match_id"]]["result_id"] for item in matches] == [
             "R001", "R002", "R003", "R004"
         ]
         assert all(result["tie_break_method"] == "manual_selection" for result in outcomes.values())
         assert mocks["input_handler.collect_manual_knockout_winner"].call_count == 4
-        bracket = mocks["file_handler.export_elimination_stages"].call_args.args[0]
+        bracket = export_args[5]
         assert len(bracket["rounds"][0]["bye_advances"]) == 3
         assert bracket["champion_id"] is not None
         assert not mocks["display.show_error"].called
@@ -196,7 +193,8 @@ def test_group_to_knockout_qualification_and_dependencies():
 
         with patch("main.scheduling.schedule_matches", side_effect=capture_schedule):
             main.run_application()
-        matches, outcomes, _ = mocks["file_handler.export_match_results"].call_args.args
+        export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+        matches, outcomes = export_args[:2]
         assert len(matches) == len(outcomes) == 5
         assert [match["participant_ids"] for match in matches[2:4]] == [
             ["P1", "P4"], ["P3", "P2"]
@@ -205,18 +203,18 @@ def test_group_to_knockout_qualification_and_dependencies():
         assert len(snapshots[1][0]) == 4
         assert snapshots[1][3] == ["M001", "M002"]
         assert mocks["display.show_standings"].call_count == 2
-        assert mocks["file_handler.export_tournament_summary"].call_args.args[0] is not None
+        assert export_args[3] == "group_to_knockout" and export_args[6] is not None
 
 
 def test_incomplete_group_stage_stops_before_knockout():
     with ExitStack() as stack:
         mocks = setup_mocks(stack, tournament_input("group_to_knockout", horizon=1))
         main.run_application()
-        matches, outcomes, _ = mocks["file_handler.export_match_results"].call_args.args
+        export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+        matches, outcomes = export_args[:2]
         assert len(matches) == 2 and len(outcomes) == 1
         assert not mocks["rankings.select_top_two"].called
-        assert not mocks["file_handler.export_elimination_stages"].called
-        assert mocks["file_handler.export_tournament_summary"].call_args.args[0] is None
+        assert export_args[5] is None and export_args[6] is None
         assert mocks["display.show_error"].called
 
 
@@ -224,11 +222,12 @@ def test_incomplete_knockout_round_does_not_advance():
     with ExitStack() as stack:
         mocks = setup_mocks(stack, tournament_input("knockout", horizon=1))
         main.run_application()
-        matches, outcomes, _ = mocks["file_handler.export_match_results"].call_args.args
+        export_args = mocks["file_handler.export_tournament_outputs"].call_args.args
+        matches, outcomes = export_args[:2]
         assert len(matches) == 2 and len(outcomes) == 1
-        bracket = mocks["file_handler.export_elimination_stages"].call_args.args[0]
+        bracket = export_args[5]
         assert len(bracket["rounds"]) == 1 and bracket["champion_id"] is None
-        assert mocks["file_handler.export_tournament_summary"].call_args.args[0] is None
+        assert export_args[6] is None
         assert mocks["display.show_error"].called
 
 
@@ -240,7 +239,7 @@ def test_seeded_random_results_and_tie_breaks_are_reproducible():
         with ExitStack() as stack:
             mocks = setup_mocks(stack, deepcopy(data))
             main.run_application()
-            outcomes = mocks["file_handler.export_match_results"].call_args.args[1]
+            outcomes = mocks["file_handler.export_tournament_outputs"].call_args.args[1]
             runs.append(deepcopy(outcomes))
             assert not mocks["input_handler.collect_manual_scores"].called
             assert all(result["tie_break_method"] == "seeded_random" for result in outcomes.values())
@@ -256,7 +255,7 @@ def test_errors_are_reported_and_placeholder_is_not_hidden():
         mocks = setup_mocks(stack, data)
         main.run_application()
         assert "horizon_slots" in mocks["display.show_error"].call_args.args[0]
-        assert not mocks["file_handler.export_match_results"].called
+        assert not mocks["file_handler.export_tournament_outputs"].called
     with patch("input_handler.collect_tournament_input", side_effect=EOFError):
         with patch("display.show_error") as show_error:
             main.run_application()
@@ -267,27 +266,27 @@ def test_errors_are_reported_and_placeholder_is_not_hidden():
         mocks["results.generate_random_results"].side_effect = None
         main.run_application()
         assert "one result" in mocks["display.show_error"].call_args.args[0]
-        assert not mocks["file_handler.export_match_results"].called
+        assert not mocks["file_handler.export_tournament_outputs"].called
     with ExitStack() as stack:
         mocks = setup_mocks(stack, tournament_input("league"))
-        mocks["file_handler.export_match_results"].side_effect = FileExistsError("Output exists.")
+        mocks["file_handler.export_tournament_outputs"].side_effect = FileExistsError("Output exists.")
         main.run_application()
         assert mocks["display.show_error"].call_args.args == ("Output exists.",)
-        assert not mocks["file_handler.export_schedule_csv"].called
 
 
-def test_unfinished_display_error_propagates_through_main():
+def test_unfinished_dependency_error_propagates_through_main():
     answers = [
         "2", "A", "Alpha", "B", "Beta", "league", "1", "7", "random",
         "4", "", "", "0", "", "", "1", "Court", "0",
     ]
-    with patch("builtins.input", side_effect=answers), patch("display.show_error") as show_error:
+    with patch("builtins.input", side_effect=answers), patch("display.show_error") as show_error, \
+            patch("file_handler.export_tournament_outputs", side_effect=NotImplementedError("unfinished export")):
         try:
             main.run_application()
         except NotImplementedError as error:
-            assert str(error) == "Fixture display is not implemented yet."
+            assert str(error) == "unfinished export"
         else:
-            raise AssertionError("The unfinished display dependency was hidden.")
+            raise AssertionError("The unfinished export dependency was hidden.")
         show_error.assert_not_called()
 
 
@@ -301,7 +300,7 @@ if __name__ == "__main__":
         test_incomplete_knockout_round_does_not_advance,
         test_seeded_random_results_and_tie_breaks_are_reproducible,
         test_errors_are_reported_and_placeholder_is_not_hidden,
-        test_unfinished_display_error_propagates_through_main,
+        test_unfinished_dependency_error_propagates_through_main,
     ]
     for test in tests:
         test()

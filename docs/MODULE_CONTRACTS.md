@@ -555,6 +555,8 @@ returns no value.
 
 **Owner:** Member 4.
 
+- `show_participants(participants: list) -> None` — display participant IDs and
+  names.
 - `show_groups(groups: list, participants: list) -> None` — display group IDs,
   participant IDs, and names.
 - `show_fixtures(matches: list, schedule: dict) -> None` — display match IDs,
@@ -563,6 +565,10 @@ returns no value.
 - `show_standings(standings: list) -> None` — display supplied standings.
 - `show_bracket(bracket: dict) -> None` — display supplied rounds, byes, and
   champion.
+- `show_results(matches: list, results_by_match: dict) -> None` — display
+  supplied match results and identify matches without results.
+- `show_summary(champion_id: str or None, metrics: dict) -> None` — display the
+  supplied champion and metrics.
 - `show_error(message: str) -> None` — display a clear user-facing message
   supplied by `main.py`.
 - Present supplied data only; do not calculate pairings, rankings, schedules,
@@ -590,14 +596,28 @@ returns no value.
   — write champion and summary metrics as UTF-8 JSON to
   `tournament-summary.json`. Use JSON `null` for `champion_id` when a partial
   or unfinished run has no champion.
+- `export_tournament_outputs(matches, results_by_match, schedule, format_name, standings, bracket, champion_id, metrics, output_directory="outputs") -> None`
+  — preflight all applicable destination names, stage the individual exports,
+  and publish them without overwriting. If publishing fails, remove files
+  created by this batch where possible, checking ownership before removal.
 - All writers reject an existing output file with `FileExistsError`; they
   never overwrite silently. The output directory must exist. Report file
-  errors and invalid data explicitly. Return the written file path.
+  errors and invalid data explicitly. Individual writers return the written
+  file path.
+  Staged publication uses exclusive destination creation, so files are
+  visible while being copied. Abrupt termination or rollback failure can leave
+  files behind; ownership checks cannot eliminate concurrent replacement races.
 - Invalid JSON raises `json.JSONDecodeError`; file read/write failures raise
   `OSError`. Export functions use the descriptive filenames above in
   `outputs/` by default and allow a custom existing output directory.
 - Depends on no tournament module; called by `main.py`. It performs file
   operations only, not tournament calculations.
+- Approved export layouts: match results are a JSON object keyed by match ID;
+  elimination stages are the bracket object; the summary is a JSON object
+  containing `champion_id` and `metrics`. The standings CSV columns are
+  `participant_id,played,wins,draws,losses,scores_for,scores_against,score_difference,points,rank`.
+  The schedule CSV columns are
+  `match_id,participant_a,participant_b,stage,group_id,venue_id,slot,status`.
 
 ### `metrics.py` — measurements
 

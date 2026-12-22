@@ -179,10 +179,8 @@ Confirm these with Abraham/lecturer before implementing affected behavior:
 
 The application coordinator, participant registration, terminal input, group
 allocation, fixture generation, scheduling, knockout progression, tournament
-formats, results, rankings, metrics, and experiment comparison workflow are
-implemented with focused tests. Display and file operations are still
-placeholders, so the interactive coordinator cannot run end to end. No GUI is
-implemented.
+formats, results, rankings, metrics, experiment comparisons, terminal display,
+and file operations are implemented with focused tests. No GUI is implemented.
 
-The approved display interface does not yet support individual match-score
-display. Adding that capability requires team review and approval.
+Abraham approved participant, match-result, and summary displays and the export
+layouts documented in `docs/MODULE_CONTRACTS.md` for Phase 4.

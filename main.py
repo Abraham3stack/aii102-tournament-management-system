@@ -108,6 +108,7 @@ def _run_application(output_directory):
         raise ValueError("Tournament input must include participants, venues, and configuration.")
     participant_records = tournament_input["participants"]
     participants.validate_participants(participant_records)
+    display.show_participants(participant_records)
     venues = assign_venue_ids(tournament_input["venue_details"])
     config = tournament_formats.validate_tournament_config(
         tournament_input["config"], participant_records, venues
@@ -166,6 +167,7 @@ def _run_application(output_directory):
             "the tournament is incomplete."
         )
     display.show_fixtures(all_matches, schedule)
+    display.show_results(all_matches, results_by_match)
 
     standings = []
     if config["format"] == "league":
@@ -189,13 +191,11 @@ def _run_application(output_directory):
     metric_values = metrics.calculate_metrics(
         participant_records, all_matches, results_by_match, schedule, venues, config
     )
-    file_handler.export_match_results(all_matches, results_by_match, output_directory)
-    file_handler.export_schedule_csv(schedule, all_matches, output_directory)
-    if config["format"] == "league":
-        file_handler.export_standings_csv(standings, output_directory)
-    if bracket is not None:
-        file_handler.export_elimination_stages(bracket, output_directory)
-    file_handler.export_tournament_summary(champion_id, metric_values, output_directory)
+    display.show_summary(champion_id, metric_values)
+    file_handler.export_tournament_outputs(
+        all_matches, results_by_match, schedule, config["format"], standings,
+        bracket, champion_id, metric_values, output_directory,
+    )
 
 
 def run_application(output_directory="outputs"):
