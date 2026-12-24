@@ -1,0 +1,8 @@
+match_id,participant_a,participant_b,stage,group_id,venue_id,slot,status
+M001,P004,P001,knockout,,V001,0,scheduled
+M002,P007,P008,knockout,,V002,0,scheduled
+M003,P002,P006,knockout,,V001,1,scheduled
+M004,P003,P005,knockout,,V002,1,scheduled
+M005,P004,P007,knockout,,V001,2,scheduled
+M006,P006,P005,knockout,,V001,3,scheduled
+M007,P004,P006,knockout,,V001,5,scheduled

@@ -13,9 +13,26 @@ root, run:
 python3 main.py
 ```
 
-The entry point prints a setup-status message. Tournament behavior is not
-implemented yet; module functions are placeholders and raise
-`NotImplementedError`.
+The application coordinator, participant registration, terminal input, group
+allocation, fixture generation, scheduling, knockout progression, tournament
+formats, results, rankings, metrics, and experiment comparisons are implemented.
+Terminal display and file exports are implemented.
+Terminal setup prompts for participant records, configuration, and venues.
+Enter venue availability as comma-separated zero-based slots, or leave it
+blank when a venue has no available slots.
+
+Outputs are written to the existing `outputs/` directory. Existing output files
+are never overwritten; all destinations are checked before staging the batch.
+Move or rename old output files before another run. A custom existing output
+directory can be passed to `main.run_application`. Abrupt termination or
+rollback failure can leave files behind. Files are visible while being copied;
+rollback checks ownership but cannot eliminate concurrent replacement races.
+
+Run the complete test suite from the repository root with:
+
+```text
+python3 -m unittest discover -v
+```
 
 ## Project structure
 

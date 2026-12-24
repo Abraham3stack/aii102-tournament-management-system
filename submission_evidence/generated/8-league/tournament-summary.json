@@ -1,0 +1,24 @@
+{
+  "champion_id": "P008",
+  "metrics": {
+    "generated_match_count": 28,
+    "scheduled_match_count": 28,
+    "unscheduled_match_count": 0,
+    "completed_match_count": 28,
+    "tournament_duration_minutes": 1080,
+    "mean_rest_minutes": 87.5,
+    "minimum_rest_minutes": 60,
+    "excluded_participant_ids": [],
+    "venue_utilization_percent": 2.3333333333333335,
+    "matches_played_per_participant": {
+      "P001": 7,
+      "P002": 7,
+      "P003": 7,
+      "P004": 7,
+      "P005": 7,
+      "P006": 7,
+      "P007": 7,
+      "P008": 7
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "M001": {
+    "result_id": "R001",
+    "match_id": "M001",
+    "scores": {
+      "P004": 2,
+      "P001": 2
+    },
+    "winner_id": "P004",
+    "tie_break_method": "seeded_random"
+  },
+  "M002": {
+    "result_id": "R002",
+    "match_id": "M002",
+    "scores": {
+      "P007": 5,
+      "P008": 5
+    },
+    "winner_id": "P007",
+    "tie_break_method": "seeded_random"
+  },
+  "M003": {
+    "result_id": "R003",
+    "match_id": "M003",
+    "scores": {
+      "P002": 1,
+      "P006": 5
+    },
+    "winner_id": "P006",
+    "tie_break_method": null
+  },
+  "M004": {
+    "result_id": "R004",
+    "match_id": "M004",
+    "scores": {
+      "P003": 1,
+      "P005": 5
+    },
+    "winner_id": "P005",
+    "tie_break_method": null
+  },
+  "M005": {
+    "result_id": "R005",
+    "match_id": "M005",
+    "scores": {
+      "P004": 5,
+      "P007": 5
+    },
+    "winner_id": "P004",
+    "tie_break_method": "seeded_random"
+  },
+  "M006": {
+    "result_id": "R006",
+    "match_id": "M006",
+    "scores": {
+      "P006": 1,
+      "P005": 1
+    },
+    "winner_id": "P006",
+    "tie_break_method": "seeded_random"
+  },
+  "M007": {
+    "result_id": "R007",
+    "match_id": "M007",
+    "scores": {
+      "P004": 5,
+      "P006": 2
+    },
+    "winner_id": "P004",
+    "tie_break_method": null
+  }
+}

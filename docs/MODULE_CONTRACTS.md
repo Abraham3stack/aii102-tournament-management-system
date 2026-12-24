@@ -433,8 +433,14 @@ returns no value.
   horizon. Return the accumulated schedule with assignments,
   `unscheduled_match_ids`, and `deferred_match_ids`; if no valid combination
   exists under this order, mark that match unscheduled and continue.
-- Call again when knockout results make later matches ready; pass the existing
-  schedule so earlier assignments and conflicts remain accounted for.
+- Call again when knockout results make later matches ready. Pass earlier match
+  records, including every match with an existing assignment, together with
+  newly ready matches, and pass the existing schedule. Already assigned
+  matches are not scheduled again; their records are used to check participant
+  conflicts and rest across rounds. Supplied unscheduled or deferred matches
+  are reconsidered. Supply all completed match IDs, including prerequisites of
+  existing assignments. Reject an existing assignment with unresolved
+  participants or incomplete prerequisites with `ValueError`.
 - A partial schedule always includes every candidate in either assignments,
   `unscheduled_match_ids`, or `deferred_match_ids`. Reject malformed
   match/venue/configuration data with `ValueError`; never silently drop a
@@ -549,6 +555,8 @@ returns no value.
 
 **Owner:** Member 4.
 
+- `show_participants(participants: list) -> None` — display participant IDs and
+  names.
 - `show_groups(groups: list, participants: list) -> None` — display group IDs,
   participant IDs, and names.
 - `show_fixtures(matches: list, schedule: dict) -> None` — display match IDs,
@@ -557,6 +565,10 @@ returns no value.
 - `show_standings(standings: list) -> None` — display supplied standings.
 - `show_bracket(bracket: dict) -> None` — display supplied rounds, byes, and
   champion.
+- `show_results(matches: list, results_by_match: dict) -> None` — display
+  supplied match results and identify matches without results.
+- `show_summary(champion_id: str or None, metrics: dict) -> None` — display the
+  supplied champion and metrics.
 - `show_error(message: str) -> None` — display a clear user-facing message
   supplied by `main.py`.
 - Present supplied data only; do not calculate pairings, rankings, schedules,
@@ -584,14 +596,28 @@ returns no value.
   — write champion and summary metrics as UTF-8 JSON to
   `tournament-summary.json`. Use JSON `null` for `champion_id` when a partial
   or unfinished run has no champion.
+- `export_tournament_outputs(matches, results_by_match, schedule, format_name, standings, bracket, champion_id, metrics, output_directory="outputs") -> None`
+  — preflight all applicable destination names, stage the individual exports,
+  and publish them without overwriting. If publishing fails, remove files
+  created by this batch where possible, checking ownership before removal.
 - All writers reject an existing output file with `FileExistsError`; they
   never overwrite silently. The output directory must exist. Report file
-  errors and invalid data explicitly. Return the written file path.
+  errors and invalid data explicitly. Individual writers return the written
+  file path.
+  Staged publication uses exclusive destination creation, so files are
+  visible while being copied. Abrupt termination or rollback failure can leave
+  files behind; ownership checks cannot eliminate concurrent replacement races.
 - Invalid JSON raises `json.JSONDecodeError`; file read/write failures raise
   `OSError`. Export functions use the descriptive filenames above in
   `outputs/` by default and allow a custom existing output directory.
 - Depends on no tournament module; called by `main.py`. It performs file
   operations only, not tournament calculations.
+- Approved export layouts: match results are a JSON object keyed by match ID;
+  elimination stages are the bracket object; the summary is a JSON object
+  containing `champion_id` and `metrics`. The standings CSV columns are
+  `participant_id,played,wins,draws,losses,scores_for,scores_against,score_difference,points,rank`.
+  The schedule CSV columns are
+  `match_id,participant_a,participant_b,stage,group_id,venue_id,slot,status`.
 
 ### `metrics.py` — measurements
 
@@ -650,14 +676,18 @@ returns no value.
   seeded RNGs for group allocation and score generation; reinitialize both
   from the same seed for each format. Pure-knockout seeding also starts from
   the configured seed. Return one record per count/format with inputs and
-  metrics needed to reproduce it.
+  metrics needed to reproduce it. Each record contains `participant_count`,
+  `format`, `participants`, `venues`, `config`, `schedule`, `metrics`, and
+  `status` (`"complete"` or `"partial"`). A partial record reports the
+  accumulated schedule and metrics for matches generated so far when first-fit
+  scheduling leaves a match unplaced; it does not claim global infeasibility.
 - Reject missing required participant counts or invalid shared inputs with
   `ValueError`; do not compare mismatched conditions. Do not define a runtime
   pass/fail threshold. A seeded generator is supplied to `results.py`; group
   allocation uses its own `random.Random(seed)` so allocation does not shift
   the score sequence.
-- Depends on `groups.py`, `tournament_formats.py`, `scheduling.py`,
-  `results.py`, `rankings.py`, `knockout.py`, and `metrics.py`.
+- Depends on `participants.py`, `groups.py`, `tournament_formats.py`,
+  `scheduling.py`, `results.py`, `rankings.py`, `knockout.py`, and `metrics.py`.
 
 ## 4. Validation and error conventions
 
@@ -689,8 +719,8 @@ main -> input_handler, participants, groups (group-to-knockout only),
        tournament_formats, scheduling, results, rankings, knockout, display,
        file_handler, metrics, experiments
 tournament_formats -> groups, fixtures, rankings, knockout
-experiments -> groups, tournament_formats, scheduling, results, rankings,
-               knockout, metrics
+experiments -> participants, groups, tournament_formats, scheduling, results,
+               rankings, knockout, metrics
 ```
 
 Other core modules use the shared data structures without importing interface
@@ -715,9 +745,10 @@ performs the scheduled-match check before calling it. `display.py` and
    matches and any bracket state.
 4. `scheduling.py` assigns candidate matches, returning an accumulated
    schedule plus unscheduled and dependency-deferred IDs. On later knockout
-   rounds, `main.py` passes newly ready matches, completed match IDs, and the
-   accumulated schedule. It displays and exports a partial schedule when
-   matches cannot be placed.
+   rounds, `main.py` passes earlier match records alongside newly ready matches,
+   all completed match IDs, and the accumulated schedule. Earlier assignments
+   are retained without scheduling them again. It displays and exports a
+   partial schedule when matches cannot be placed.
 5. Before requesting scores, `main.py` filters current-stage matches to IDs
    in schedule assignments that do not already have results. Manual scores
    come from `input_handler.py` and are validated

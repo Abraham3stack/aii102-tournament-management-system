@@ -1,0 +1,131 @@
+{
+  "format": "knockout",
+  "participant_group_ids": {
+    "P004": null,
+    "P001": null,
+    "P007": null,
+    "P008": null,
+    "P002": null,
+    "P006": null,
+    "P003": null,
+    "P005": null
+  },
+  "rounds": [
+    {
+      "round_number": 1,
+      "matches": [
+        {
+          "match_id": "M001",
+          "participant_ids": [
+            "P004",
+            "P001"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 1,
+          "depends_on": [],
+          "same_group_rematch": false
+        },
+        {
+          "match_id": "M002",
+          "participant_ids": [
+            "P007",
+            "P008"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 1,
+          "depends_on": [],
+          "same_group_rematch": false
+        },
+        {
+          "match_id": "M003",
+          "participant_ids": [
+            "P002",
+            "P006"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 1,
+          "depends_on": [],
+          "same_group_rematch": false
+        },
+        {
+          "match_id": "M004",
+          "participant_ids": [
+            "P003",
+            "P005"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 1,
+          "depends_on": [],
+          "same_group_rematch": false
+        }
+      ],
+      "bye_advances": []
+    },
+    {
+      "round_number": 2,
+      "matches": [
+        {
+          "match_id": "M005",
+          "participant_ids": [
+            "P004",
+            "P007"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 2,
+          "depends_on": [
+            "M001",
+            "M002",
+            "M003",
+            "M004"
+          ],
+          "same_group_rematch": false
+        },
+        {
+          "match_id": "M006",
+          "participant_ids": [
+            "P006",
+            "P005"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 2,
+          "depends_on": [
+            "M001",
+            "M002",
+            "M003",
+            "M004"
+          ],
+          "same_group_rematch": false
+        }
+      ],
+      "bye_advances": []
+    },
+    {
+      "round_number": 3,
+      "matches": [
+        {
+          "match_id": "M007",
+          "participant_ids": [
+            "P004",
+            "P006"
+          ],
+          "stage": "knockout",
+          "group_id": null,
+          "round_number": 3,
+          "depends_on": [
+            "M005",
+            "M006"
+          ],
+          "same_group_rematch": false
+        }
+      ],
+      "bye_advances": []
+    }
+  ],
+  "champion_id": "P004"
+}
