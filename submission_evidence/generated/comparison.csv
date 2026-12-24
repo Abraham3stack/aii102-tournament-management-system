@@ -1,0 +1,10 @@
+participant_count,format,status,completed_match_count,tournament_duration_minutes,mean_rest_minutes,minimum_rest_minutes,venue_utilization_percent
+8,league,complete,28,1080,87.5,60,2.3333333333333335
+8,knockout,complete,7,360,70.0,60,0.5833333333333334
+8,group_to_knockout,complete,15,600,65.45454545454545,60,1.25
+16,league,complete,120,3900,116.78571428571429,60,10.0
+16,knockout,complete,15,600,98.57142857142857,60,1.25
+16,group_to_knockout,complete,59,2220,120.58823529411765,60,4.916666666666666
+32,league,complete,496,15240,256.5625,60,41.333333333333336
+32,knockout,complete,31,1080,206.0,60,2.5833333333333335
+32,group_to_knockout,complete,243,7800,140.352422907489,60,20.25
